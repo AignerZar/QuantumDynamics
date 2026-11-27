@@ -5,7 +5,8 @@
 ### Schrödinger Equation for Wavepacket Propagation
 $i \hbar \frac{\partial \psi}{\partial t} = [-\frac{1}{2 \mu} \frac{\partial^2}{\partial R^2} + V(R) - i W_\mathrm{CAP}]\psi$
 
-
+### Description:
+The quantum dynamics was implemented for the time dependent Schrödinger equation, whereas in one version the Complex Absorption Potential was added to the Hamiltonian and in the other version the Hamiltonian was used without the CAP. For a more precise description, see the document "Description_Quantumdynamics.pdf".  
 
 ### Sources:
 - Sarkar, P., Chattopadhyay, R., & Bhattacharjee, J. K. (2024). Quantum dynamics of wave packets in a Morse potential: A dynamical system approach. Phys. Rev. E, 110(3), 034207. https://doi.org/10.1103/PhysRevE.110.034207   
