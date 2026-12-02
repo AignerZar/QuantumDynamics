@@ -5,7 +5,7 @@ $i \hbar \frac{\partial \psi}{\partial t} = [-\frac{1}{2 \mu} \frac{\partial^2}{
 
 
 ### Potential Energy Curves (PECs):
-The wavepacket will be propagated on one or more PECs, whereas therefore either example curves (as in code file main.py or main_wo_CAP.py) can be used, or artificially produced ones (example therefore given in file main_cc.py).
+The wavepacket will be propagated on one or more PECs, whereas therefore either example curves (as in code file main.py or main_without_CAP.py) can be used, or artificially produced ones (example therefore given in file main_cc.py).
 
 ### Description:
 The quantum dynamics was implemented for the time dependent Schrödinger equation, whereas in one version the Complex Absorption Potential was added to the Hamiltonian and in the other version the Hamiltonian was used without the CAP. For a more precise description, see the document "Description_Quantumdynamics.pdf".  
