@@ -161,8 +161,8 @@ for step in range(n_steps+1):
 Plotting the results-----------------------------------------------------------------------------------------------------------------------------------------
 """  
 fig, ax = plt.subplots(figsize=(9, 4))
-ax.plot(R, V1, color='lightblue', label='PEC 1')
-ax.plot(R, V2, color='purple', label='PEC 2')
+ax.plot(R, V1, color='lightblue', label='Curve 1')
+ax.plot(R, V2, color='purple', label='Curve 2')
 #ax.plot(R, V_minus, '--', color='gray', label='Adiabatic eigenvalues')
 #ax.plot(R, V_plus, '--', color='gray')
 ax.plot(R, coupling, ':', label='Coupling W(R)')
