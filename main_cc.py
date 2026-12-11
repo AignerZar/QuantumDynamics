@@ -15,10 +15,10 @@ from scipy.integrate import trapezoid
 from scipy.sparse import diags, identity, bmat
 from scipy.sparse.linalg import splu
 from scipy.optimize import brentq #https://docs-scipy-org.translate.goog/doc/scipy/reference/generated/scipy.optimize.brentq.html?_x_tr_sl=en&_x_tr_tl=de&_x_tr_hl=de&_x_tr_pto=sc
-
+from scipy.integrate import cumulative_trapezoid
 from matplotlib.animation import FuncAnimation, PillowWriter # animation libraries
 
-N = 4000 #number of gridpoints
+N = 6000 #number of gridpoints
 
 R = np.linspace(0, 25, N) #spatial grid
 dR = R[1] - R[0] #grid spacing
@@ -32,7 +32,7 @@ mu = (m_he * m_li) / (m_he + m_li) * amu_to_me
 
 fs_to_au = 41.3413745758
 dT_fs = 0.2 # fs 
-T_final_fs = 500.0 # fs
+T_final_fs = 10000.0 # fs
 
 
 """
@@ -71,7 +71,7 @@ V_minus, V_plus = center - gap, center + gap
 """
 Initializing the Wave Packet
 """
-R0, sigma, p0 = Re1 + 0.3, 0.5, 6.0
+R0, sigma, p0 = Re1 + 0.3, 0.1, 6.0
 psi1 = np.exp(-(R-R0)**2 / (4*sigma**2) + 1j*p0*(R-R0))
 psi1 /= np.sqrt(np.sum(np.abs(psi1)**2) * dR)
 psi2 = np.zeros(N, dtype=complex)
@@ -165,7 +165,7 @@ ax.plot(R, V1, color='lightblue', label='Curve 1')
 ax.plot(R, V2, color='purple', label='Curve 2')
 #ax.plot(R, V_minus, '--', color='gray', label='Adiabatic eigenvalues')
 #ax.plot(R, V_plus, '--', color='gray')
-ax.plot(R, coupling, ':', label='Coupling W(R)')
+ax.plot(R, coupling, ':', label=r"Coupling $W(R)$")
 #ax.axvline(Rc, color='gray', ls=':', label='Diabatic crossing')
 #ax.axvspan(R_cap, R[-1], color='violet', alpha=0.1, label='CAP region' if eta else 'CAP off')
 ax.set(xlabel='R [bohr]', ylabel='Energy [Ha]', ylim=(-0.0005, 0.012))
@@ -202,6 +202,11 @@ fig.tight_layout()
 plt.show()
 
 
+
+"""
+Plotting the animation---------------------------------------------------------------------------------------------------------------------------------------------------
+"""
+# https://matplotlib.org/stable/api/_as_gen/matplotlib.animation.FuncAnimation.html 
 fig, (ax_plot, ax_density) = plt.subplots(2, 1, figsize=(10,7), sharex=True)
 ax_plot.plot(R, V1, color="lightblue", label=r"Diabatic state 1")
 ax_plot.plot(R, V2, color="purple", label=r"Diabatic state 2")
@@ -221,6 +226,7 @@ if eta:
     for ax in (ax_plot, ax_density):
         ax.axvspan(R_cap, R[-1], color='purple', alpha=0.1)
 title = fig.suptitle('')
+# function to call at each frame
 def update(frame):
     d1, d2 = frames[frame]
     line1.set_data(R, d1)
@@ -243,9 +249,9 @@ def update(frame):
     point2.set_markersize(12 * np.sqrt(pop2))
 
     return line1, line2, title
-ani = FuncAnimation(fig, update, frames=len(frames), interval=100, blit=False)
+ani = FuncAnimation(fig, update, frames=len(frames), interval=250, blit=False) # return value unused, interval is delay between the frames in ms
 fig.tight_layout(rect=[0, 0, 1, 0.95])
-output = Path(__file__).resolve().parent / 'coupled_morse.gif'
+output = Path(__file__).resolve().parent / 'coupled_morse.gif' #defining the path the gif should be stored 
 ani.save(output, writer=PillowWriter(fps=10))
 print(f'Animation saved: {output}')
 plt.show()
@@ -257,24 +263,12 @@ plt.show()
 Plotting energy values -> those lines were written by ChatGPT (faster than typing in by myself)
 """
 plt.figure(figsize=(10, 5))
-
-plt.plot(times_fs, E_tot,
-         color="black", lw=2, label="Total energy")
-
-plt.plot(times_fs, E_kin, color='purple',
-         label="Kinetic energy")
-
-plt.plot(times_fs, E_pot1, color='blue',
-         label="Potential energy state 1")
-
-plt.plot(times_fs, E_pot2, color='lightblue',
-         label="Potential energy state 2")
-
-plt.plot(times_fs, E_C, color='lightgreen',
-         label="Coupling energy")
-
-plt.axhline(E_tot[0], color="gray",
-            ls="--", label="Initial energy")
+plt.plot(times_fs, E_tot, color="black", lw=2, label="Total energy")
+plt.plot(times_fs, E_kin, color='purple', label="Kinetic energy")
+plt.plot(times_fs, E_pot1, color='blue', label="Potential energy state 1")
+plt.plot(times_fs, E_pot2, color='lightblue', label="Potential energy state 2")
+plt.plot(times_fs, E_C, color='lightgreen', label="Coupling energy")
+plt.axhline(E_tot[0], color="gray", ls="--", label="Initial energy")
 
 plt.xlabel("Time [fs]")
 plt.ylabel("Energy [Ha]")
@@ -282,4 +276,30 @@ plt.legend()
 plt.grid(alpha=0.3)
 plt.tight_layout()
 plt.savefig("Energies.pdf")
+plt.show()
+
+
+"""
+Plotting the running average
+"""
+P1_avg = np.zeros_like(P1)
+P2_avg = np.zeros_like(P2)
+
+P1_avg[0] = P1[0]
+P2_avg[0] = P2[0]
+
+P1_avg[1:] = (cumulative_trapezoid(P1, times_fs) / times_fs[1:])
+P2_avg[1:] = (cumulative_trapezoid(P2, times_fs) / times_fs[1:])
+
+plt.figure(figsize=(10, 5))
+plt.plot(times_fs, P1, color='lightblue', alpha=0.25, label=r"Population 1")
+plt.plot(times_fs, P2, color='purple',alpha=0.25, label=r"Population 2")
+plt.plot(times_fs, P1_avg, color='blue', lw=1, label=r"Time-averaged population 1")
+plt.plot(times_fs, P2_avg, color='purple', lw=1, label=r"Time-averaged population 2")
+plt.xlabel('Time [fs]')
+plt.ylabel('Population')
+plt.ylim(0, 1)
+plt.legend()
+plt.tight_layout()
+plt.savefig("PopulationTransfer.pdf")
 plt.show()
